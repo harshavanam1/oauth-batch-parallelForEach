@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:os="http://www.mulesoft.org/schema/mule/os" xmlns:oauth2-provider="http://www.mulesoft.org/schema/mule/oauth2-provider"
+	xmlns:file="http://www.mulesoft.org/schema/mule/file"
+	xmlns:vm="http://www.mulesoft.org/schema/mule/vm" xmlns:db="http://www.mulesoft.org/schema/mule/db" xmlns:jms="http://www.mulesoft.org/schema/mule/jms" xmlns:batch="http://www.mulesoft.org/schema/mule/batch" xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/batch http://www.mulesoft.org/schema/mule/batch/current/mule-batch.xsd
+http://www.mulesoft.org/schema/mule/jms http://www.mulesoft.org/schema/mule/jms/current/mule-jms.xsd
+http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd
+http://www.mulesoft.org/schema/mule/vm http://www.mulesoft.org/schema/mule/vm/current/mule-vm.xsd
+http://www.mulesoft.org/schema/mule/file http://www.mulesoft.org/schema/mule/file/current/mule-file.xsd
+http://www.mulesoft.org/schema/mule/oauth2-provider http://www.mulesoft.org/schema/mule/oauth2-provider/current/mule-oauth2-provider.xsd
+http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/current/mule-os.xsd">
+	<http:request-config name="HTTP_Request_configuration" doc:name="HTTP Request configuration" doc:id="f02d069f-5479-41e4-ade6-fb7e82dcd454" >
+		<http:request-connection host="localhost" port="8081" />
+	</http:request-config>
+	<db:config name="Database_Config" doc:name="Database Config" doc:id="be5ab889-54eb-4023-85d5-7fb9b924f4c8" >
+		<db:my-sql-connection host="localhost" port="3306" user="root" password="harshavanam" database="employee" />
+	</db:config>
+	<http:listener-config name="HTTP_Listener_config" doc:name="HTTP Listener config" doc:id="939d072b-cb59-46a8-ab03-36e05c7a9f29" >
+		<http:listener-connection host="0.0.0.0" port="8081" />
+	</http:listener-config>
+	<vm:config name="VM_Config" doc:name="VM Config" doc:id="6ae9c3dd-92e9-4238-b9f4-de3067a6490b">
+		<vm:connection />
+		<vm:queues >
+			<vm:queue queueName="harsha" queueType="PERSISTENT" />
+		</vm:queues>
+	</vm:config>
+	<file:config name="File_Config" doc:name="File Config" doc:id="37992164-b3fb-4654-9d53-51b7387159a8" >
+		<file:connection workingDir="#[payload]" />
+	</file:config>
+	<configuration-properties doc:name="Configuration properties" doc:id="b6a12e49-644f-4dec-8ae6-fa84ca2182d7" file="dev.yaml" />
+	<file:config name="File_Config1" doc:name="File Config" doc:id="c8809da1-63f5-4003-9965-53cc3d310131" >
+		<file:connection workingDir="D:\Docs" />
+	</file:config>
+	<file:config name="File_Config2" doc:name="File Config" doc:id="74c566fd-0537-4ca5-a136-b3f955a520a4" >
+		<file:connection workingDir="D:\Harshasss" />
+	</file:config>
+	<file:config name="File_Config3" doc:name="File Config" doc:id="0346d919-41b7-4639-93e6-1cea0efcef6d" >
+		<file:connection workingDir="D:\Harsha\Updated-26-06-2025" />
+	</file:config>
+	<os:object-store name="Object_store_client" doc:name="Object store" doc:id="4164c7a6-d984-4d64-8af1-8d15cbdd759a" />
+	<os:object-store name="Object_store_token" doc:name="Object store" doc:id="c682f851-af23-4e77-bcc9-53d5bfb5f655" />
+	<oauth2-provider:config name="OAuth2_Provider_Config" doc:name="OAuth2 Provider Config" doc:id="1fdbd597-33a4-4a46-a922-ec89939f39f7" listenerConfig="HTTP_Listener_config" clientStore="Object_store_client" supportedGrantTypes="CLIENT_CREDENTIALS" >
+		<oauth2-provider:token-config tokenStore="Object_store_token" />
+	</oauth2-provider:config>
+	<flow name="sample1Flow-parallel" doc:id="47385bd9-d2fb-4e31-a9a4-a30c82d37f2d" >
+		<http:listener doc:name="Listener" doc:id="706da6a0-d9c0-4ed0-becf-6911745b2be4" config-ref="HTTP_Listener_config" path="/test"/>
+		<logger level="INFO" doc:name="Logger" doc:id="107817bb-7bb4-42c3-a8bf-a89fbb7e4f7f" message="start ----- #[payload]"/>
+		<ee:transform doc:name="Transform Message" doc:id="f8fc6a22-2437-4420-b3bd-5802b49af6b3" >
+			<ee:message >
+			</ee:message>
+			<ee:variables >
+				<ee:set-variable variableName="path" ><![CDATA[%dw 2.0
+output application/json
+---
+p('file.path') splitBy ","]]></ee:set-variable>
+				<ee:set-variable variableName="originalPayload" ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<parallel-foreach doc:name="Parallel For Each" doc:id="3029aac0-d30c-48c5-aea5-493c2cdda9c2" collection="#[vars.path]">
+			<logger level="INFO" doc:name="Logger" doc:id="17221035-4236-4ffc-b1a4-79559559caea" message="inside parallel path ---- #[vars.path]"/>
+			<file:write doc:name="Write" doc:id="8393b4d5-2e7c-4829-ae7a-09ff0a58b01f" config-ref="File_Config" path='#[vars.originalPayload.email ++ ".json"]'>
+				<file:content ><![CDATA[#[vars.originalPayload]]]></file:content>
+			</file:write>
+		</parallel-foreach>
+		<logger level="INFO" doc:name="Logger" doc:id="f61b4336-8b32-492e-9699-323183e1ef63" message="end ----- #[payload]"/>
+	</flow>
+	<flow name="sample1Flow1-batch" doc:id="28dd7350-1917-4b25-b5ee-1de3ebab3f3e" >
+		<scheduler doc:name="Scheduler" doc:id="9cedd599-81ea-4ccb-a9b9-27e609c114a5" >
+			<scheduling-strategy >
+				<fixed-frequency frequency="2" timeUnit="MINUTES"/>
+			</scheduling-strategy>
+		</scheduler>
+		<logger level="INFO" doc:name="Logger" doc:id="2fbcfaeb-caab-4cbf-92f5-955d4dbc8ce1" message="start"/>
+		<ee:transform doc:name="Transform Message" doc:id="f427cfaa-3722-47be-b181-e91f11ed4391" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+(1 to 10)]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<batch:job jobName="sample1Batch_Job" doc:id="b9f7448e-98ad-47f9-a55c-b37f2b9d77f9" blockSize="10">
+			<batch:process-records >
+				<batch:step name="Batch_Step" doc:id="043edfa2-f114-478b-8b76-75805d39d072" >
+					<ee:transform doc:name="Transform Message" doc:id="ff793259-f4b2-4021-9e87-917facd800d4" >
+						<ee:message >
+							<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+						</ee:message>
+					</ee:transform>
+					<logger level="INFO" doc:name="Logger" doc:id="1fe32f80-e95e-43a6-b7ef-febb6b685eec" message="Batch Step ---- #[payload]"/>
+					<batch:aggregator doc:name="Batch Aggregator" doc:id="8fe36e12-8ace-454b-bb2a-9a2eb8209c94" size="5">
+						<ee:transform doc:name="Transform Message" doc:id="df66fbcd-fdc5-4d5a-85c1-25c899e74cfd" >
+							<ee:message >
+								<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+							</ee:message>
+						</ee:transform>
+						<logger level="INFO" doc:name="Logger" doc:id="bf2b9534-ed9e-4e0c-896d-a460a63293cf" message="Batch Aggregator ---- #[payload]"/>
+					</batch:aggregator>
+				</batch:step>
+			</batch:process-records>
+			<batch:on-complete >
+				<ee:transform doc:name="Transform Message" doc:id="870efaa9-a3ac-4650-8667-9f1a8808617f" >
+					<ee:message >
+						<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+					</ee:message>
+				</ee:transform>
+				<logger level="INFO" doc:name="Logger" doc:id="c49dd1c3-e14d-459e-b0b9-d51d486a9876" message="Batch Complete ---- #[payload]"/>
+			</batch:on-complete>
+		</batch:job>
+		<logger level="INFO" doc:name="Logger" doc:id="e7cf8124-98a1-4a15-93ea-1289419f9154" message="end ---- #[payload]"/>
+	</flow>
+	<flow name="sample1Flow" doc:id="b3812807-e4af-45eb-b2d4-96016f3688f6" >
+		<http:listener doc:name="Listener" doc:id="ef53ca51-2f67-4d42-ac9a-8945dc220440" config-ref="HTTP_Listener_config" path="/createClient"/>
+		<oauth2-provider:create-client doc:name="Create client" doc:id="5360ee28-08a6-4aad-9257-9a0c4bd2da5e" config-ref="OAuth2_Provider_Config" clientId="#[attributes.headers.client_id]" type="CONFIDENTIAL" secret="#[attributes.headers.client_secret]" authorizedGrantTypes='#[["CLIENT_CREDENTIALS"]]'/>
+		<set-payload value='#["Client Created"]' doc:name="Set Payload" doc:id="3fd0bb13-0a24-4013-b712-2659f8eef95f" />
+	</flow>
+	<flow name="sample1Flow1" doc:id="4ae14851-4ab8-4498-89d0-ab072c226ce7" >
+		<http:listener doc:name="Listener" doc:id="1a1e331f-a51b-407d-a3a5-7c82e6973e6b" config-ref="HTTP_Listener_config" path="/validate"/>
+		<oauth2-provider:validate-token doc:name="Validate token" doc:id="c2eb2700-94ed-4ac8-8e77-4072e7c89a24" config-ref="OAuth2_Provider_Config"/>
+		<ee:transform doc:name="Transform Message" doc:id="95c782a3-f622-4675-b578-405ae5b3cc34" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	</flow>
+</mule>
